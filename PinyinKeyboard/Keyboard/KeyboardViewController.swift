@@ -238,7 +238,7 @@ final class KeyboardViewController: UIInputViewController {
         keyboardView.configure(layout: LayoutBuilder.build(ctx), theme: theme, metrics: metrics)
         if chinese, scheme == .pinyin9, layer == .letters {
             keyboardView.setListItems(composing
-                ? (session?.t9Choices.map(\.spelling) ?? [])
+                ? (session?.t9Choices.map { $0.spelling } ?? [])
                 : ["，", "。", "？", "！", "…", "～", "、", "：", "；", "“", "”"])
         }
 
