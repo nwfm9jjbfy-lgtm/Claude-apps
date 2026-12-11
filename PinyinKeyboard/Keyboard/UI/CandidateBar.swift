@@ -217,7 +217,7 @@ final class CandidatePanel: UIView {
     func show(candidates: [Candidate], theme: KeyboardTheme, metrics: KeyboardMetrics) {
         self.theme = theme
         fontSize = metrics.barHeight > 50 ? 22 : 19
-        backgroundColor = theme.background
+        backgroundColor = theme.solidBackground
         buttons.forEach { $0.removeFromSuperview() }
         buttons = candidates.enumerated().map { i, c in
             let b = UIButton(type: .custom)

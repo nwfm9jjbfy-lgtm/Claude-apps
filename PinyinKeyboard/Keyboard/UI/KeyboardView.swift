@@ -22,14 +22,14 @@ struct KeyboardMetrics {
     static func current(isPad: Bool, landscape: Bool) -> KeyboardMetrics {
         if isPad {
             return KeyboardMetrics(barHeight: 54, rowHeight: landscape ? 84 : 72, hGap: 12, vGap: 12,
-                                   letterFont: 24, functionFont: 18, cornerRadius: 8, showsPopups: false)
+                                   letterFont: 24, functionFont: 18, cornerRadius: 10, showsPopups: false)
         }
         if landscape {
             return KeyboardMetrics(barHeight: 38, rowHeight: 40, hGap: 6, vGap: 6,
-                                   letterFont: 20, functionFont: 15, cornerRadius: 5, showsPopups: false)
+                                   letterFont: 20, functionFont: 15, cornerRadius: 7, showsPopups: false)
         }
         return KeyboardMetrics(barHeight: 46, rowHeight: 54, hGap: 6, vGap: 11,
-                               letterFont: 23, functionFont: 15, cornerRadius: 5, showsPopups: true)
+                               letterFont: 24, functionFont: 16, cornerRadius: 8.5, showsPopups: true)
     }
 }
 
@@ -45,6 +45,11 @@ final class KeyView: UIView {
 
     var isPressed = false {
         didSet { updateColors() }
+    }
+
+    /// 实际使用的上下间距（键盘被系统压矮时会变小）
+    var vGap: CGFloat = 11 {
+        didSet { if vGap != oldValue { setNeedsLayout() } }
     }
 
     init(spec: KeySpec, theme: KeyboardTheme, metrics: KeyboardMetrics) {
@@ -123,7 +128,7 @@ final class KeyView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        face.frame = bounds.insetBy(dx: metrics.hGap / 2, dy: metrics.vGap / 2)
+        face.frame = bounds.insetBy(dx: metrics.hGap / 2, dy: vGap / 2)
         let f = face.bounds
         icon.frame = f.insetBy(dx: 4, dy: 4)
         if case .t9 = spec.action {
@@ -153,7 +158,7 @@ final class KeyPopupView: UIView {
     init(theme: KeyboardTheme, text: String, fontSize: CGFloat) {
         super.init(frame: .zero)
         isUserInteractionEnabled = false
-        backgroundColor = theme.key.withAlphaComponent(1)
+        backgroundColor = theme.key.cgColor.alpha < 0.95 ? theme.solidBackground : theme.key
         layer.cornerRadius = 8
         layer.shadowColor = UIColor.black.cgColor
         layer.shadowOpacity = 0.25
@@ -229,7 +234,7 @@ final class KeyboardView: UIView {
             keyViews.forEach { insertSubview($0, belowSubview: listView) }
         }
         listView.isHidden = newLayout.listFrame == nil
-        listView.backgroundColor = theme.functionKey
+        listView.backgroundColor = theme.functionKey.withAlphaComponent(theme.background.cgColor.alpha < 0.5 ? 0.6 : 1)
         setNeedsLayout()
         reloadList()
     }
@@ -265,7 +270,11 @@ final class KeyboardView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         let b = bounds
+        // 每行实际高度；行太矮时把上下间距缩小，保证按键本身够大
+        let row = b.height / 4
+        let gap = min(metrics.vGap, max(4, row * 0.18))
         for v in keyViews {
+            v.vGap = gap
             let f = v.spec.frame
             v.frame = CGRect(x: f.minX * b.width, y: f.minY * b.height,
                              width: f.width * b.width, height: f.height * b.height)

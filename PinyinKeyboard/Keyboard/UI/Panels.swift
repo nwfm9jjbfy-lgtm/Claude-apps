@@ -12,7 +12,7 @@ class OverlayPanel: UIView {
     init(title: String, theme: KeyboardTheme) {
         self.theme = theme
         super.init(frame: .zero)
-        backgroundColor = theme.background
+        backgroundColor = theme.solidBackground
         titleLabel.text = title
         titleLabel.font = .systemFont(ofSize: 15, weight: .semibold)
         titleLabel.textColor = theme.text

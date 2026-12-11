@@ -15,7 +15,7 @@ struct KeyboardTheme {
     let shadow: UIColor
     let candidateHighlight: UIColor
 
-    private static func rgb(_ hex: UInt32, _ alpha: CGFloat = 1) -> UIColor {
+    static func rgb(_ hex: UInt32, _ alpha: CGFloat = 1) -> UIColor {
         UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255,
                 green: CGFloat((hex >> 8) & 0xFF) / 255,
                 blue: CGFloat(hex & 0xFF) / 255,
@@ -71,6 +71,29 @@ struct KeyboardTheme {
         accent: rgb(0x2B2722), accentText: rgb(0xFAF7F1), shadow: rgb(0xB8AE9E),
         candidateHighlight: rgb(0xA23B2C))
 
+    /// 跟随系统：底色透明，透出系统键盘的背景（iOS 26 的玻璃效果），按键为扁平样式
+    static let systemLight = KeyboardTheme(
+        id: "system", name: "跟随系统",
+        background: .clear, key: rgb(0xFFFFFF), functionKey: rgb(0xFFFFFF),
+        pressedKey: rgb(0xC9CDD3), text: rgb(0x000000), secondaryText: rgb(0x6B6F76),
+        accent: rgb(0x0A84FF), accentText: .white, shadow: .clear,
+        candidateHighlight: rgb(0x0A84FF))
+
+    static let systemDark = KeyboardTheme(
+        id: "system", name: "跟随系统",
+        background: .clear, key: rgb(0x5B5B5F), functionKey: rgb(0x5B5B5F),
+        pressedKey: rgb(0x7C7C80), text: rgb(0xFFFFFF), secondaryText: rgb(0xB0B0B5),
+        accent: rgb(0x0A84FF), accentText: .white, shadow: .clear,
+        candidateHighlight: rgb(0x5AB0FF))
+
+    /// 面板等需要不透明底色的地方
+    var solidBackground: UIColor {
+        if background.cgColor.alpha >= 0.5 { return background }
+        var white: CGFloat = 0
+        text.getWhite(&white, alpha: nil)
+        return white > 0.5 ? KeyboardTheme.rgb(0x2C2C2E) : KeyboardTheme.rgb(0xE4E6EA)
+    }
+
     static let all: [KeyboardTheme] = [light, dark, mint, sakura, ocean, dusk, ink]
 
     /// 选择列表（包括“跟随系统”）
@@ -78,7 +101,7 @@ struct KeyboardTheme {
         [("system", "跟随系统")] + all.map { ($0.id, $0.name) }
 
     static func resolve(id: String, dark isDark: Bool) -> KeyboardTheme {
-        if id == "system" { return isDark ? .dark : .light }
+        if id == "system" { return isDark ? .systemDark : .systemLight }
         return all.first { $0.id == id } ?? (isDark ? .dark : .light)
     }
 

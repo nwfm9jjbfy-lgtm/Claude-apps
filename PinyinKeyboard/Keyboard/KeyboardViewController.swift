@@ -64,11 +64,6 @@ final class KeyboardViewController: UIInputViewController {
         bar.delegate = self
         keyboardView.delegate = self
 
-        let h = view.heightAnchor.constraint(equalToConstant: 262)
-        h.priority = UILayoutPriority(999)
-        h.isActive = true
-        heightConstraint = h
-
         reloadSettings()
         loadResources()
     }
@@ -76,9 +71,31 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         reloadSettings()
+        installHeightConstraint()
         layer = .letters
         updateAutoCapitalization()
         refresh()
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        // 键盘已经放进系统容器后再装一次高度约束，否则可能被系统的默认高度覆盖
+        installHeightConstraint()
+    }
+
+    private var desiredHeight: CGFloat {
+        let isPad = traitCollection.userInterfaceIdiom == .pad
+        return metrics.barHeight + metrics.rowHeight * 4 + (isPad ? 6 : 2)
+    }
+
+    private func installHeightConstraint() {
+        if let c = heightConstraint, c.isActive, c.constant == desiredHeight { return }
+        heightConstraint?.isActive = false
+        let h = view.heightAnchor.constraint(equalToConstant: desiredHeight)
+        h.priority = UILayoutPriority(999)
+        h.isActive = true
+        heightConstraint = h
+        view.setNeedsLayout()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -170,7 +187,7 @@ final class KeyboardViewController: UIInputViewController {
         let screen = UIScreen.main.bounds
         let landscape = screen.width > screen.height
         metrics = KeyboardMetrics.current(isPad: isPad, landscape: landscape)
-        heightConstraint?.constant = metrics.barHeight + metrics.rowHeight * 4 + (isPad ? 6 : 2)
+        if isViewLoaded, view.window != nil { installHeightConstraint() }
         bar.apply(theme: theme, metrics: metrics)
         view.setNeedsLayout()
     }
