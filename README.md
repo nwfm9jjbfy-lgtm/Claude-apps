@@ -4,6 +4,7 @@
 |---|---|
 | `DeepSeekHarness/` | iPad 版 DeepSeek Agent 工作台 |
 | `ClaudeWatch/` | Apple Watch 版 Claude 客户端 |
+| `PinyinKeyboard/` | 灵犀输入法：iPhone / iPad 中文输入法（全拼、九宫格、双拼、五笔、英文；离线 / 联网两种模式） |
 
 ## 用 GitHub Actions 打包
 
@@ -13,6 +14,7 @@
 
 - `DeepSeekHarness-unsigned-ipa`：iPad 安装包（未签名）
 - `ClaudeWatch-unsigned-app`：手表 App（未签名，主要用来确认代码能编译通过）
+- `LingxiKeyboard-unsigned-ipa`：灵犀输入法安装包（未签名，含键盘扩展）
 
 编译失败时会上传 `*-build-log`，里面有完整的报错。
 

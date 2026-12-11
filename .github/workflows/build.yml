@@ -88,3 +88,52 @@ jobs:
         with:
           name: watch-build-log
           path: ClaudeWatch/xcodebuild.log
+
+  keyboard:
+    name: 灵犀输入法（iPhone / iPad IPA）
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 XcodeGen
+        run: brew install xcodegen
+
+      - name: 生成 Xcode 项目
+        working-directory: PinyinKeyboard
+        run: xcodegen generate
+
+      - name: 编译（不签名）
+        working-directory: PinyinKeyboard
+        run: |
+          xcodebuild -project LingxiKeyboard.xcodeproj -target LingxiKeyboard \
+            -configuration Release -sdk iphoneos \
+            SYMROOT="$PWD/build" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build > xcodebuild.log 2>&1 || { grep -E "error:" xcodebuild.log | sort -u | head -80; exit 1; }
+          tail -3 xcodebuild.log
+
+      - name: 写入权限并打成 IPA
+        working-directory: PinyinKeyboard
+        run: |
+          APP=build/Release-iphoneos/LingxiKeyboard.app
+          APPEX="$APP/PlugIns/LingxiKeyboardExtension.appex"
+          test -d "$APPEX" || { echo "没有找到键盘扩展"; ls -R "$APP" | head -50; exit 1; }
+          # 伪签名，把 App Group 权限写进可执行文件，方便签名工具识别（安装前仍需重新签名）
+          codesign -f -s - --entitlements Keyboard/Keyboard.entitlements "$APPEX"
+          codesign -f -s - --entitlements App/App.entitlements "$APP"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry ../LingxiKeyboard-unsigned.ipa Payload
+          ls -lh ../LingxiKeyboard-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LingxiKeyboard-unsigned-ipa
+          path: LingxiKeyboard-unsigned.ipa
+
+      - name: 上传编译日志（失败时）
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: keyboard-build-log
+          path: PinyinKeyboard/xcodebuild.log
