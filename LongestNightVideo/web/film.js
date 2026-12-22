@@ -35,16 +35,16 @@ add('engine',-1,1,{N:4,render(t,tg,j,ts){engineShot(tg,j,t-BAR,ts)},post(t,P){co
 add('launch',1,1.625,{N:3,render(t,tg,j,ts){launchShot(tg,j,t,ts,0)},post(t,P){P.flash.value=2.2*Math.exp(-t*9);P.flashC.value.setRGB(1,.86,.66);P.scrim.value=.6;P.vig.value=.35;P.con.value=.35},text(t,X){fact(X,t+.1,{tag:'SPACEX',title:'星舰 第16次飞行',cap:'33 台发动机 同时点火',t0:0,tc:B(1),y:H-110})}});
 add('launch2',1.625,2,{N:6,render(t,tg,j,ts){launchShot(tg,j,t+2.05,ts,1)},post(t,P){P.scrim.value=.6;P.vig.value=.35;P.con.value=.35},text(t,X){fact(X,9,{tag:'SPACEX',title:'星舰 第16次飞行',cap:'33 台发动机 同时点火',y:H-110})}});
 // 3 ─ Opus 5.6
-add('puzzle',2,4,{N:3,render(t,tg,j,ts){puzzleShot(tg,j,t,ts,0)},post(t,P){P.vig.value=.35;P.grain.value=.025;P.bloom.value=.05},
+add('puzzle',2,4,{N:t=>t<B(5)?7:3,render(t,tg,j,ts){puzzleShot(tg,j,t,ts,0)},post(t,P){P.vig.value=.35;P.grain.value=.025;P.bloom.value=.05},
  text(t,X){const b=t/BEAT;if(b>3.35&&b<7.6){const[x,y]=lastPos();const cx=x+10,cy=y+6;const s=2.3*(b>5.95&&b<6.15?.86:1);X.save();X.globalAlpha=ss(3.35,3.6,b)*(1-ss(7.2,7.6,b));X.translate(cx,cy);X.scale(s,s);X.shadowColor='rgba(0,0,0,.4)';X.shadowBlur=10;X.shadowOffsetY=5;X.beginPath();[[0,0],[0,25],[5.8,19.6],[9.6,28.4],[13.6,26.7],[9.8,18],[17.6,17.4]].forEach((p,i)=>i?X.lineTo(...p):X.moveTo(...p));X.closePath();X.fillStyle='#fff';X.fill();X.shadowColor='transparent';X.lineWidth=1.5;X.strokeStyle='#111';X.stroke();X.restore()}
-  const c=Math.min(5,Math.max(0,Math.floor(b-1)));fact(X,t,{tag:'ANTHROPIC',title:'Claude Opus 5.6',num:(b<6?Math.min(4,c):5)+'/5',cap:'自己用鼠标拼拼图 5次全部拼完',cap2:'上一代 一次都没拼完',col:INK,acc:'#B4552D',sh:0,tn:B(1),tc:B(2),tc2:B(6),ns:210})}});
+  const c=Math.min(5,Math.max(0,Math.floor(b-1)));fact(X,t,{tag:'ANTHROPIC',title:'Claude Opus 5.6',num:(b<6?Math.min(4,c):5)+'/5',cap:'自己用鼠标拼拼图',cap2:'上一代 一次都没拼完',col:INK,acc:'#B4552D',sh:0,tn:B(1),tc:B(2),tc2:B(6),ns:210})}});
 // 4 ─ GPT-Ada
 add('chip',4,6,{N:t=>t<B(6)?10:5,shutter:.55,render(t,tg,j,ts){chipShot(tg,j,t,ts,0)},post(t,P){P.scrim.value=.66;P.expo.value=1.5;P.bloom.value=.11;P.flash.value=.6*Math.exp(-t*10)},text(t,X){fact(X,t,{tag:'OPENAI',title:'GPT-Ada 自己设计芯片',num:'5.0×',cap:'平均吞吐量是参考核心的 5 倍',cap2:'目前仅限受邀使用',tn:B(4),tc:B(4.5),tc2:B(5.5)})}});
 // 5 ─ catch
 add('catchA',6,6.5,{N:3,render(t,tg,j,ts){catchShot(tg,j,t,ts,1)},post(t,P){P.scrim.value=.55;P.vig.value=.4;P.con.value=.35},text(t,X){clock(X,'05:21',clamp(t/.5));fact(X,t,{title:'起飞 6分29秒 后',y:H-110})}});
 add('catchB',6.5,8,{N:3,render(t,tg,j,ts){catchShot(tg,j,t+B(2),ts,0)},post(t,P){P.scrim.value=.55;P.vig.value=.4;P.con.value=.35},text(t,X){clock(X,'05:21',1);const u=t+B(2);if(u<B(4))fact(X,9,{title:'起飞 6分29秒 后',y:H-110});else fact(X,u-B(4),{title:'塔臂 接住了它',cap:'近两年来第一次接住助推器',tc:B(1),y:H-110})}});
 // 6 ─ Cyber
-add('vault',8,10,{N:3,render(t,tg,j,ts){vaultShot(tg,j,t,ts,0)},post(t,P){P.scrim.value=.93;P.expo.value=1.4;P.bloom.value=.10;P.flash.value=.35*Math.exp(-t*10)},text(t,X){const b=t/BEAT;fact(X,t,{tag:'OPENAI',title:'GPT-6.2 Cyber',num:Math.round(vaultFrac(b)*100)+'%',cap:'远程漏洞利用测试 满分',cap2:'只开放给通过审核的防御者',tn:0,tc:B(2),tc2:B(5)})}});
+add('vault',8,10,{N:3,render(t,tg,j,ts){vaultShot(tg,j,t,ts,0)},post(t,P){P.scrim.value=.93;P.expo.value=1.4;P.bloom.value=.10;P.flash.value=.35*Math.exp(-t*10)},text(t,X){const b=t/BEAT;fact(X,t,{tag:'OPENAI',title:'GPT-6.2 Cyber',num:Math.round(vaultFrac(b)*100)+'%',cap:'远程漏洞利用测试',cap2:'只开放给通过审核的防御者',tn:0,tc:B(2),tc2:B(5)})}});
 // 7 ─ Slate
 add('truck',10,12,{N:t=>t<B(4)?3:7,render(t,tg,j,ts){truckShot(tg,j,t,ts,0)},post(t,P){P.scrim.value=.88;P.expo.value=1.3;P.flash.value=.35*Math.exp(-t*10)},text(t,X){fact(X,t,{tag:'SLATE',title:'平价电动皮卡 开始量产',num:'$24,950',cap:'工厂里有 374 台机器人',tn:B(2),tc:B(3),ns:200})}});
 // 8 ─ montage, one shot per beat
