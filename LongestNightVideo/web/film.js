@@ -27,7 +27,7 @@ add('night',-5.02,-1,{N:t=>t<BAR*1.6?3:8,raw:1,render(t,tg,j){const u=t/(4.02*BA
   mid(X,'冬至夜 你睡着的时候',250,t+.55,0,BAR+.55,{size:104});
   mid(X,'北半球 正在经历',196,t,BAR,e1,{size:56,w:700});mid(X,'一年中最长的一夜',318,t,BAR+.12,e1,{size:112});
   mid(X,'而人类 一夜没睡',H/2+36,t,e1+.05,e1+BAR*.98,{size:112});
-  const q=t-e1-BAR;if(q>0){mid(X,'最长的一夜',H/2+40,q,0,BAR*1.2,{size:188,di:.8});mid(X,'2026.12.22  冬至',H/2+140,q,.25,BAR*1.2,{size:44,w:600,l:'en',sp:6,col:AM});}}});
+  const q=t-e1-BAR;if(q>0){mid(X,'最长的一夜',H/2+40,q,0,BAR*1.2,{size:188,di:.8});mid(X,'2026.12.22  冬至',H/2+140,q,.25,BAR*.74,{size:44,w:600,l:'en',sp:6,col:AM});}}});
 // 2 ─ silence, engines
 add('engine',-1,1,{N:4,render(t,tg,j,ts){engineShot(tg,j,t-BAR,ts)},post(t,P){const b=(t-BAR)/BEAT;P.expo.value=b<0?1.5:1;P.flash.value=b>3.25?Math.pow((b-3.25)/.75,2)*3.2:0;P.flashC.value.setRGB(1,.86,.66);P.bloom.value=b<0?.05:.13},
  text(t,X){const b=t/BEAT;if(b<4){clock(X,'05:14',clamp(t/.5));for(let i=1;i<4;i++){const q=b-i;if(q>=0&&q<1){X.save();X.globalAlpha=clamp(q*8)*(1-ss(.7,1,q));X.restore();line(X,String(4-i),W/2,H/2+88,{size:250,w:800,l:'en',al:'center',in:1,a:Math.min(1,q*10)*(1-ss(.6,1,q)),shadow:.8})}}}
@@ -59,7 +59,7 @@ add('solar',16,18,{N:3,render(t,tg,j,ts){solarShot(tg,j,t,ts)},post(t,P){P.expo.
 // 11 ─ sunrise / the ship comes home / good morning
 const dawn=(tg,j,u,h0,h1,d0,d1)=>{const n=ll(lerp(30,31.5,u),lerp(108,112,u));const pos=n.clone().multiplyScalar(1.062);const sun=sunAt(lerp(h0,h1,u));const hz=sun.clone().sub(n.clone().multiplyScalar(sun.dot(n))).normalize();const d=lerp(d0,d1,u)*Math.PI/180;const dir=hz.multiplyScalar(Math.cos(d)).add(n.clone().multiplyScalar(-Math.sin(d)));earth(tg,j,{pos,tgt:pos.clone().add(dir),up:n,fov:44,sun,lightI:2.8,night:1.1,starI:.8,sunI:1})};
 add('sunrise',18,20,{N:3,raw:1,render(t,tg,j){dawn(tg,j,t/(2*BAR),21.985,22.36,17,15.6)},post(t,P){P.bloom.value=.15},
- text(t,X){mid(X,'天亮了',300,t,B(1),B(3.8),{size:170,di:.9});mid(X,'从今天起',212,t,B(3.9),B(8.2),{size:60,w:700});mid(X,'每个白天 都比昨天更长',326,t,B(4.1),B(8.2),{size:100})}});
+ text(t,X){mid(X,'天亮了',300,t,B(1),B(3.8),{size:170,di:.9});mid(X,'从明天起',212,t,B(3.9),B(8.2),{size:60,w:700});mid(X,'白天 一天比一天长',326,t,B(4.1),B(8.2),{size:100})}});
 add('ship',20,21.25,{N:3,render(t,tg,j,ts){shipShot(tg,j,t,ts)},post(t,P){P.scrim.value=.55;P.vig.value=.4;P.con.value=.35;P.flash.value=.5*Math.exp(-t*7);P.flashC.value.setRGB(1,.86,.66)},
  text(t,X){clock(X,'12.23  03:45',clamp(t/.5));fact(X,t,{title:'22 个半小时后',cap:'飞船也回来了',tc:B(1.4),y:H-110})}});
 add('hero',21.25,22.25,{N:4,render(t,tg,j,ts){heroShot(tg,j,t,ts)},post(t,P){P.vig.value=.6;P.con.value=.3;P.bloom.value=.2;P.expo.value=.95;P.scrim.value=.3},
