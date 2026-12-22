@@ -1,0 +1,10 @@
+npm/
+web/tex/
+web/fonts/
+pic/
+pv/
+fin/
+cover/
+q_*/
+*.wav
+*.mp4
